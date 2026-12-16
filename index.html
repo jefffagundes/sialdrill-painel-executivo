@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082b45">
+<meta name="description" content="Painel executivo de acompanhamento físico e operacional da Sialdrill.">
+<meta name="application-name" content="Sialdrill Painel Executivo">
+<title>Sialdrill | Painel Executivo — Perdizes e Cambuci</title>
+<style>
+:root{--bg:#082b45;--panel:#103d5c;--panel2:#164d6b;--line:#28617b;--gold:#00a6db;--green:#36b66a;--blue:#58c4e8;--text:#f1f7fa;--muted:#b5d0dc;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:10;background:#082b45f5;border-bottom:1px solid #456258;padding:12px max(4%,16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;backdrop-filter:blur(12px)}
+.brand{font-weight:800;letter-spacing:.12em;margin-right:auto;font-size:13px}.brand span{color:var(--gold);font-weight:500;letter-spacing:.06em}
+button{background:#155574;color:white;border:1px solid #39809a;border-radius:8px;padding:10px 13px;cursor:pointer;font:inherit;font-size:12px}
+button.active{background:var(--gold);color:#082b45;border-color:var(--gold);font-weight:800}
+main{max-width:1500px;margin:auto;padding:25px 4% 55px}.hero{border-left:5px solid var(--gold);padding:9px 20px;margin:6px 0 22px}.eyebrow,small{color:var(--muted);letter-spacing:.09em;text-transform:uppercase;font-size:10px}.eyebrow{color:var(--gold);font-weight:800}h1{font-size:clamp(27px,4vw,48px);margin:8px 0;letter-spacing:-.04em;line-height:1.05}h2{font-size:21px;margin:0 0 7px;color:#e8f4ef}h3{font-size:14px;margin:0 0 13px}.sub,.note{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tabs button{padding:10px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.k,section,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.k{display:flex;flex-direction:column;gap:7px;min-width:0}.k strong{font-size:clamp(23px,2.8vw,36px);letter-spacing:-.04em;color:#f4f8f5}.k span{font-size:12px;color:var(--muted)}
+section,.panel{margin-top:16px}.callout{border-left:3px solid var(--gold);background:var(--panel2);padding:15px 17px;margin-top:14px;line-height:1.55;border-radius:0 8px 8px 0}.callout b{color:#bff0d0}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:.06em}tr:nth-child(even){background:#ffffff08}
+.barlist{display:grid;gap:11px}.barrow{display:grid;grid-template-columns:74px 1fr 75px;gap:9px;align-items:center;font-size:11px}.bartrack{height:13px;background:#082b45;border-radius:20px;overflow:hidden}.barfill{height:100%;background:var(--green);border-radius:20px}.barfill.gold{background:var(--gold)}.barvalue{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.chart-wrap{width:100%;overflow-x:auto;padding:4px 0 0}.vertical-chart{display:block;width:100%;height:auto;min-width:680px}.vertical-chart .gridline{stroke:#28617b;stroke-width:1}.vertical-chart .axis-label{fill:#b5d0dc;font-size:12px}.vertical-chart .month-label{fill:#c7d9d1;font-size:12px}.vertical-chart .value-label{fill:#f1f5f2;font-size:12px;font-weight:700}.vertical-chart rect{transition:opacity .18s,filter .18s}.vertical-chart rect:hover{opacity:.82;filter:brightness(1.2)}.chart-legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.chart-legend span{display:flex;align-items:center;gap:6px}.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--green)}.chart-legend i.light{background:#58c4e8}.chart-legend i.gold{background:var(--gold)}
+.pill{display:inline-block;border-radius:30px;padding:5px 8px;background:#155574;color:#c9e2d6;font-size:10px}.pill.gold{background:#174f3c;color:#bff0d0}.pill.blue{background:#164f70;color:#c8efff}
+.view{display:none}.view.active{display:block}.workview{display:none}.workview.active{display:block}
+.cambuci{min-height:52vh;display:grid;place-items:center;text-align:center;padding:35px 15px}.cambuci .big{font-size:46px;margin-bottom:10px}.cambuci p{max-width:510px;color:var(--muted);line-height:1.6;font-size:13px}
+footer{color:var(--muted);font-size:10px;line-height:1.6;margin-top:22px}.warning{border-color:#806b3c}.warning h3{color:#bff0d0}
+.hide{display:none!important}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:10px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--green)}.dot.gold{background:var(--gold)}
+
+.filter-panel{background:#103d5c;border:1px solid #39809a}.filter-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.filter-controls{display:grid;grid-template-columns:minmax(150px,1fr) minmax(170px,1fr) auto;gap:10px;align-items:end}.filter-controls label{display:grid;gap:6px;color:var(--muted);font-size:11px}.filter-controls select{width:100%;background:#082f4a;color:var(--text);border:1px solid #39809a;border-radius:8px;padding:11px;font:inherit;font-size:13px}.filter-summary{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.filter-summary>div{background:#082f4a;border:1px solid #28617b;border-radius:8px;padding:10px 13px;min-width:150px}.filter-summary strong{display:block;font-size:19px;margin-top:4px}.vertical-chart rect.selected{stroke:var(--gold);stroke-width:3;filter:brightness(1.15)}.vertical-chart rect.dimmed{opacity:.34}
+
+
+.import-panel{background:linear-gradient(135deg,#103d5c,#0d344f);border:1px solid #39809a;border-radius:14px;padding:18px;margin:16px 0}
+.import-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.import-head .sub{margin:7px 0 0}
+.import-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.file-pick{display:inline-flex;align-items:center;gap:8px;background:#087f9e;color:#fff;border:1px solid #36a7bd;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.file-pick span{font-size:17px;line-height:10px}#excelFile{position:absolute;left:-9999px}.file-name{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#importResults{margin-top:16px}.import-status{font-size:11px;color:var(--muted);margin-top:12px}.import-status.ok{color:#79d7a0}.import-status.err{color:#ffb5a8}
+.import-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:13px}.import-stat{background:#082b45;border:1px solid #28617b;border-radius:9px;padding:11px}.import-stat small{display:block}.import-stat strong{display:block;font-size:20px;margin-top:5px}
+@media(max-width:760px){.import-head{display:block}.import-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.filter-controls{grid-template-columns:1fr 1fr}.filter-controls button{grid-column:1/-1}.filter-head{align-items:flex-start}header{padding:10px 12px}.brand{width:100%;margin:0 0 3px}header button{flex:1;padding:10px 7px;font-size:11px}main{padding:18px 13px calc(38px + var(--safe))}.hero{padding-left:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.k{padding:13px}.k strong{font-size:24px}.cols{grid-template-columns:1fr}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{width:100%;font-size:11px;padding:11px 7px}section,.panel{padding:14px}.barrow{grid-template-columns:65px 1fr 65px}.sub{font-size:11px}}
+@media print{header{position:static;background:white;color:#082b45}.view,.workview{display:block!important}body{background:white;color:#082b45}main{padding:0}.k,section,.panel{background:#eef4f0;color:#082b45;break-inside:avoid}.k strong,h2{color:#082b45}.sub,.note,footer,.k span,small{color:#456258}.tabs{display:none}}
+
+
+/* Refinamento visual moderno — preserva integralmente a estrutura e a navegação */
+:root{
+ --bg:#071f33;--panel:#0d3550;--panel2:#12445f;--line:#245a75;
+ --gold:#00a6d6;--green:#35b66a;--blue:#63c7e8;--text:#f4f9fc;--muted:#b7ccd7;
+}
+body{background:radial-gradient(ellipse at 78% -18%,#155274 0%,#0a2d46 36%,var(--bg) 72%);font-family:Inter,"Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.005em}
+header{background:rgba(5,28,45,.88);border-bottom:1px solid rgba(99,199,232,.2);box-shadow:0 8px 28px rgba(0,0,0,.14);padding-top:14px;padding-bottom:14px}
+.brand{font-size:12px;letter-spacing:.15em}
+button{border:1px solid rgba(99,199,232,.3);border-radius:10px;background:linear-gradient(180deg,#15516f,#10425e);box-shadow:0 2px 7px rgba(0,0,0,.12);transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-1px);border-color:var(--blue);box-shadow:0 7px 18px rgba(0,0,0,.18)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.active{background:linear-gradient(135deg,#45c77b,#23a9c9);color:#062b40;border-color:transparent;box-shadow:0 5px 16px rgba(0,166,214,.2)}
+main{padding-top:30px}
+.hero{position:relative;overflow:hidden;border-left:4px solid var(--gold);border-radius:0 14px 14px 0;padding:18px 24px;margin:8px 0 24px;background:linear-gradient(105deg,rgba(16,67,94,.72),rgba(13,53,80,.22) 72%,transparent);}
+.hero:after{content:"";position:absolute;width:220px;height:220px;right:3%;top:-145px;border:1px solid rgba(99,199,232,.16);border-radius:50%;box-shadow:0 0 0 28px rgba(99,199,232,.025),0 0 0 58px rgba(99,199,232,.02);pointer-events:none}
+.eyebrow{letter-spacing:.14em;color:#69d0ed}
+h1{font-weight:720;letter-spacing:-.045em;text-wrap:balance}
+h2{font-weight:680;letter-spacing:-.02em;color:#f1f8fb}
+.sub,.note{color:#b7ccd7}
+.tabs{gap:9px;margin-bottom:20px}
+.tabs button{border-radius:10px;padding:11px 16px}
+.k,section,.panel{background:linear-gradient(145deg,rgba(17,65,91,.97),rgba(11,48,72,.97));border:1px solid rgba(99,199,232,.19);border-radius:15px;box-shadow:0 10px 28px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035)}
+.k{position:relative;overflow:hidden;padding:20px;gap:9px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.k:before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--green),var(--blue),transparent);opacity:.75}
+.k:hover{transform:translateY(-2px);border-color:rgba(99,199,232,.4);box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.k strong{font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.k small,small{font-weight:650}
+section,.panel{padding:21px}
+.filter-panel{background:linear-gradient(125deg,rgba(17,67,94,.98),rgba(12,51,77,.98));border-color:rgba(99,199,232,.3)}
+.filter-head{margin-bottom:17px}
+.filter-controls select{background:#082b43;border:1px solid rgba(99,199,232,.32);border-radius:10px;min-height:42px}
+.filter-summary>div{background:rgba(4,32,51,.52);border:1px solid rgba(99,199,232,.17);border-radius:10px;padding:12px 14px}
+.filter-summary strong{font-size:20px;font-weight:720;color:#f5fbfd;font-variant-numeric:tabular-nums}
+.pill{border:1px solid rgba(99,199,232,.16);background:rgba(31,117,151,.32);padding:6px 10px}
+.pill.gold{background:rgba(53,182,106,.15);color:#9ce7b8}
+.callout{background:linear-gradient(100deg,rgba(20,91,105,.45),rgba(16,66,91,.7));border-left-color:var(--green);border-radius:0 11px 11px 0}
+.bartrack{background:#06263c;border:1px solid rgba(99,199,232,.1)}
+.barfill{background:linear-gradient(90deg,#27a968,#63d18b)}
+.barfill.gold{background:linear-gradient(90deg,#078dbb,#55c9e9)}
+.chart-wrap{padding:10px 4px 2px}
+.vertical-chart .gridline{stroke:rgba(143,190,207,.2);stroke-dasharray:3 5}
+.vertical-chart .axis-label,.vertical-chart .month-label{fill:#b9d0dc}
+.vertical-chart .value-label{fill:#f5fbfd;font-weight:700}
+.vertical-chart rect{filter:drop-shadow(0 3px 4px rgba(0,0,0,.15));rx:5}
+.chart-legend{gap:18px;margin-top:12px}
+table{border-spacing:0}
+th{color:#70d0ec;font-weight:700}
+td{color:#e0edf2}
+tr:nth-child(even){background:rgba(255,255,255,.025)}
+.warning{border-color:rgba(0,166,214,.35);background:linear-gradient(135deg,#123d56,#10344e)}
+.warning h3{color:#8edcf1}
+.cambuci .big{color:#62c9e8}
+footer{color:#94b4c3}
+@media(max-width:760px){.hero{padding:15px 16px}.k{padding:15px}.k:hover{transform:none}section,.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+<!-- Sialdrill Painel Executivo | versão inicial preparada para publicação controlada. -->
+<header>
+ <div class="brand">SIALDRILL <span>/ PAINEL EXECUTIVO</span></div>
+ <button class="worktab active" data-work="perdizes">PERDIZES · ATIVO</button>
+ <button class="worktab" data-work="cambuci">CAMBUCI · STAND BY</button>
+ <button id="full">Tela cheia</button>
+ <button onclick="window.print()">Imprimir</button>
+</header>
+<main>
+<div class="workview active" id="perdizes">
+ <div class="hero"><div class="eyebrow">SIALDRILL · ACOMPANHAMENTO EXECUTIVO · BASE 03/12/2026</div><h1>Desempenho físico<br>e operacional — Perdizes</h1><p class="sub">Visão executiva construída a partir da planilha de controle da obra. Indicadores de produção, avanço, medições e controles operacionais.</p></div>
+ <div class="tabs"><button class="subtab active" data-view="physical">01 · Físico e operacional</button><button class="subtab" data-view="strategy">02 · Planejamento e estratégia</button></div>
+ <section class="filter-panel" id="globalFilters">
+  <div class="filter-head"><div><small>FILTROS DO PAINEL</small><h2 style="margin-top:5px">Período de análise</h2></div><span class="pill">Aplicação global</span></div>
+  <div class="filter-controls">
+   <label>Ano<select id="yearFilter"><option value="all">Todos os anos (histórico)</option><option value="2025">2025 · Histórico</option><option value="2026" selected>2026 · Atual</option></select></label>
+   <label>Mês<select id="monthFilter"><option value="all">Todos os meses</option><option value="Jan">Janeiro</option><option value="Fev">Fevereiro</option><option value="Mar">Março</option><option value="Abr">Abril</option><option value="Mai">Maio</option><option value="Jun">Junho</option><option value="Jul">Julho</option><option value="Ago">Agosto</option><option value="Set">Setembro</option><option value="Out">Outubro</option><option value="Nov">Novembro</option><option value="Dez" selected>Dezembro</option></select></label>
+   <button id="clearFilters" type="button">Limpar filtros</button>
+  </div>
+  <p class="note" id="filterDescription">Exibindo somente 2026. Os dados históricos de 2025 ficam separados quando o ano é selecionado.</p><p class="note" id="dataSourceNote">Fonte atual: valores demonstrativos do painel. Importe o Excel para substituir pelos dados da planilha.</p>
+  <div class="filter-summary" id="filterSummary"><div><small>HDD NO PERÍODO</small><strong id="filteredHdd">—</strong></div><div><small>VCA NO PERÍODO</small><strong id="filteredVca">—</strong></div><div><small>REDE TOTAL NO PERÍODO</small><strong id="filteredNetwork">—</strong></div><div><small>RAMAIS NO PERÍODO</small><strong id="filteredBranches">—</strong></div></div>
+ </section>
+ <section class="import-panel" id="importPanel">
+  <div class="import-head"><div><small>ATUALIZAÇÃO DA BASE</small><h2 style="margin-top:5px">Importar planilha de controle</h2><p class="sub">Selecione a versão atualizada do Excel. A leitura é feita no navegador, sem alterar o arquivo original.</p></div><span class="pill blue">Excel · .xlsx / .xls</span></div>
+  <div class="import-actions"><label class="file-pick" for="excelFile"><span>＋</span> Selecionar planilha Excel</label><input id="excelFile" type="file" accept=".xlsx,.xls"><span id="fileName" class="file-name">Nenhum arquivo selecionado</span><button id="analyzeFile" type="button" disabled>Analisar planilha</button></div>
+  <div id="importStatus" class="import-status">Aguardando arquivo para análise.</div>
+  <div id="importResults" class="import-results hide"><div class="import-stats" id="importStats"></div><div class="tablewrap"><table><thead><tr><th>Aba</th><th>Linhas com conteúdo</th><th>Situação</th></tr></thead><tbody id="sheetRows"></tbody></table></div><p class="note" id="importDetail"></p><div class="import-actions"><button id="openMemory" type="button" disabled>Visualizar memória de cálculo</button></div><div class="import-actions"><button id="applyImportedData" type="button" disabled>Aplicar dados importados ao painel</button><span id="applyStatus" class="import-status"></span></div></div>
+ </section>
+ <div class="view active" id="physical">
+  <div class="grid">
+   <div class="k"><small>Rede HDD executada</small><strong id="kpiHdd">13.750 m</strong><span>Somatório conforme período selecionado</span></div>
+   <div class="k"><small>Rede VCA executada</small><strong id="kpiVca">154,2 m</strong><span>Somatório conforme período selecionado</span></div>
+   <div class="k"><small>Rede total HDD + VCA</small><strong id="kpiNetwork">13.904,2 m</strong><span>HDD + VCA conforme período selecionado</span></div>
+   <div class="k"><small>Avanço sobre o projetado</small><strong>23,77%</strong><span>13.750 m HDD ÷ 57.842,03 m projetados</span></div>
+   <div class="k"><small>Ramais registrados</small><strong id="kpiBranches">227</strong><span>Quantidade conforme período selecionado</span></div>
+   <div class="k"><small>Ramais projetados</small><strong>4.979</strong><span>4.752 pendentes no resumo da planilha</span></div>
+   <div class="k"><small>Válvulas instaladas</small><strong>41</strong><span>Resumo da aba VÁLVULAS</span></div>
+   <div class="k"><small>Interligações</small><strong>19</strong><span>Resumo da aba INTERLIGAÇÕES</span></div>
+  </div>
+  <section>
+   <h2>01 / Avanço físico do escopo</h2><p class="sub">Comparativo entre quantitativos projetados e executados conforme o quadro DASHBOARD da planilha.</p>
+   <div class="barlist">
+    <div><div class="barrow"><b>Redes HDD</b><div class="bartrack"><div class="barfill" style="width:23.77%"></div></div><div class="barvalue">23,77%</div></div><p class="note">13.750 m executados de 57.842,03 m projetados · pendência indicada no quadro: 44.092,03 m.</p></div>
+    <div><div class="barrow"><b>Ramais</b><div class="bartrack"><div class="barfill gold" style="width:4.56%"></div></div><div class="barvalue">4,56%</div></div><p class="note">227 registrados de 4.979 projetados · 4.752 pendentes conforme o quadro.</p></div>
+   </div>
+   <div class="callout"><b>Nota de conferência:</b> o resumo da planilha informa 13.904,2 m (HDD + VCA). O campo “TOTAL EXECUTADO” do quadro de avanço considera 13.750 m, correspondente ao HDD. Por isso, o percentual acima usa a mesma base de HDD para manter a comparação coerente.</div>
+  </section>
+  <section><h2>02 / Produção mensal de redes</h2><p class="sub">HDD + VCA · metros por data de execução. Cada coluna representa a produção registrada no mês.</p><div class="chart-wrap" id="networkChart"></div><div class="chart-legend"><span><i></i>2025</span><span><i class="light"></i>2026</span></div></section>
+  <section><h2>03 / Produção mensal de ramais</h2><p class="sub">Quantidade de ramais registrada por data na aba RAMAIS.</p><div class="chart-wrap" id="branchChart"></div><div class="chart-legend"><span><i class="gold"></i>Ramais lançados</span></div></section>
+  <section><h2>04 / Produção por área</h2><p class="sub">Consolidação dos registros detalhados nas abas REDES e RAMAIS.</p><div class="tablewrap"><table><thead><tr><th>Área</th><th>HDD (m)</th><th>VCA (m)</th><th>Ramais</th><th>Registros de rede</th></tr></thead><tbody>
+   <tr><td>Área 1</td><td>10.184,0</td><td>144,2</td><td>117</td><td>117</td></tr><tr><td>Área 2</td><td>3.566,0</td><td>10,0</td><td>110</td><td>28</td></tr><tr><td><b>Total detalhado</b></td><td><b>13.750,0</b></td><td><b>154,2</b></td><td><b>227</b></td><td><b>145</b></td></tr>
+  </tbody></table></div><p class="note">A contagem de registros de rede considera linhas preenchidas com status e área; a metragem é somada pelas colunas HDD e VCA.</p></section>
+  <div class="cols">
+   <section><h2>05 / Outros controles registrados</h2><div class="tablewrap"><table><tbody><tr><td>Georadar — metragem total</td><td><b>1.527 m</b></td></tr><tr><td>Testes de estanqueidade — metragem resumida</td><td><b>8.834 m</b></td></tr><tr><td>Válvulas</td><td><b>41 un.</b></td></tr><tr><td>Descargas</td><td><b>5 un.</b></td></tr><tr><td>Interligações</td><td><b>19 un.</b></td></tr><tr><td>Capeamento — resumo</td><td><b>0</b></td></tr><tr><td>As Built — resumo</td><td><b>0</b></td></tr></tbody></table></div><p class="note">Os zeros representam os resumos exibidos nas respectivas abas na data da planilha; não significam necessariamente ausência de atividade fora desses registros.</p></section>
+  </div>
+  <section class="panel warning"><h3>Conferências necessárias antes de oficializar os indicadores</h3><p class="sub">Foram identificadas diferenças entre os totais de resumo e os lançamentos detalhados. O protótipo mantém a origem de cada número visível para validação.</p><ul class="note"><li>REDES: o resumo informa 13.904,2 m no total HDD + VCA; os lançamentos com data somam 13.897,2 m (diferença de 7 m).</li><li>RAMAIS: o resumo informa 227 registros, distribuídos em 203 “EXECUTADO” e 24 “A COMISSIONAR”.</li><li>O avanço de rede e o saldo exibido no DASHBOARD usam 13.750 m de HDD, não o total HDD + VCA.</li><li>Os dados de medição devem ser conferidos antes de compor um indicador financeiro ou de faturamento.</li></ul></section>
+ </div>
+ <div class="view" id="strategy">
+  <div class="grid">
+   <div class="k"><small>Base de planejamento</small><strong>57.842,03 m</strong><span>Extensão total projetada de redes</span></div>
+   <div class="k"><small>Saldo HDD do dashboard</small><strong>44.092,03 m</strong><span>Saldo conforme resumo da planilha</span></div>
+   <div class="k"><small>Ramais projetados</small><strong>4.979</strong><span>Quantitativo informado na planilha</span></div>
+   <div class="k"><small>Ramais pendentes</small><strong>4.752</strong><span>Saldo conforme resumo da planilha</span></div>
+  </div>
+  <section><h2>01 / Base de produção por diâmetro</h2><p class="sub">Quantitativos projetados na aba DASHBOARD — não representam produção executada.</p><div class="tablewrap"><table><thead><tr><th>Diâmetro</th><th>HDD (m)</th><th>VCA (m)</th><th>Total projetado (m)</th></tr></thead><tbody>
+   <tr><td>63 mm</td><td>—</td><td>54,50</td><td>54,50</td></tr><tr><td>110 mm</td><td>24.158,35</td><td>8.445,98</td><td>32.604,33</td></tr><tr><td>160 mm</td><td>16.279,53</td><td>3.234,11</td><td>19.513,64</td></tr><tr><td>200 mm</td><td>196,83</td><td>—</td><td>196,83</td></tr><tr><td>250 mm</td><td>2.278,44</td><td>323,17</td><td>2.601,61</td></tr><tr><td>315 mm</td><td>1.525,40</td><td>163,62</td><td>1.689,02</td></tr><tr><td>400 mm</td><td>968,39</td><td>213,71</td><td>1.182,10</td></tr><tr><td><b>Total</b></td><td><b>45.406,94</b></td><td><b>12.435,09</b></td><td><b>57.842,03</b></td></tr>
+  </tbody></table></div></section>
+  <section><h2>02 / Indicadores para gestão</h2><p class="sub">Estrutura sugerida para acompanhamento executivo. Sem projeções de prazo, receita ou custo não sustentadas pela planilha.</p><div class="grid"><div class="k"><small>Produção de redes</small><strong>Mensal</strong><span>HDD e VCA por data de execução</span></div><div class="k"><small>Ramais</small><strong>Por status</strong><span>Executado e a comissionar</span></div><div class="k"><small>Frentes</small><strong>Por área</strong><span>Área 1 e Área 2 na base atual</span></div><div class="k"><small>Qualidade</small><strong>Checklist</strong><span>Em análise, produção, aprovado e finalizado</span></div></div></section>
+  <section><h2>03 / Próxima validação</h2><p class="sub">Antes de transformar este painel em relatório executivo oficial, revisar os pontos abaixo com a equipe responsável pela planilha.</p><div class="tablewrap"><table><thead><tr><th>Ponto</th><th>Fonte</th><th>Tratamento no protótipo</th></tr></thead><tbody><tr><td>Divergência de 7 m nas redes</td><td>DASHBOARD × REDES</td><td><span class="pill gold">Sinalizada</span></td></tr><tr><td>Base de cálculo do avanço</td><td>DASHBOARD</td><td><span class="pill">HDD isolado</span></td></tr><tr><td>Ramais a comissionar</td><td>RAMAIS</td><td><span class="pill">Separados</span></td></tr><tr><td>Medição acumulada</td><td>MEDIÇÕES</td><td><span class="pill gold">A validar</span></td></tr><tr><td>Custos, receitas e faturamento</td><td>Não consolidados aqui</td><td><span class="pill gold">Fase futura</span></td></tr></tbody></table></div></section>
+ </div>
+ <footer>Fonte principal: “CONTROLE DE OBRA PERDIZES - 03_12_2026.xlsx”. Abas utilizadas: DASHBOARD, REDES, RAMAIS, STATUS CHECKLIST, VÁLVULAS, INTERLIGAÇÕES, GEORADAR - RAMAL, TESTE_ ESTANQUEIDADE, CAPEAMENTO, AS BUILT e MEDIÇÕES. Os indicadores de ramais são calculados pela soma de QTD. RAMAL agrupada pela DATA da aba RAMAIS após a importação. Valores reproduzidos da planilha ou calculados diretamente a partir deles; divergências identificadas foram sinalizadas e não corrigidas silenciosamente.</footer>
+</div>
+<div class="workview" id="cambuci">
+ <div class="hero"><div class="eyebrow">SIALDRILL · PAINEL EXECUTIVO</div><h1>Cambuci</h1><p class="sub">Obra prevista na estrutura do painel. Aguardando recebimento da planilha de acompanhamento.</p></div>
+ <section class="cambuci"><div><div class="big">◷</div><span class="pill gold">STAND BY</span><h2 style="margin-top:14px">Base de dados ainda não disponível</h2><p>A aba Cambuci já está prevista no painel, mas permanece sem indicadores, gráficos ou números para evitar qualquer mistura com os dados de Perdizes. Assim que a planilha de Cambuci estiver disponível, esta área poderá receber a mesma estrutura de análise.</p></div></section>
+ <footer>Esta aba não utiliza nem replica dados de Perdizes.</footer>
+</div>
+</main>
+<script>
+const workButtons=[...document.querySelectorAll('.worktab')];
+workButtons.forEach(b=>b.addEventListener('click',()=>{workButtons.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.workview').forEach(x=>x.classList.toggle('active',x.id===b.dataset.work));window.scrollTo({top:0,behavior:'smooth'})}));
+const subButtons=[...document.querySelectorAll('.subtab')];
+subButtons.forEach(b=>b.addEventListener('click',()=>{subButtons.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('#perdizes .view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.view));window.scrollTo({top:0,behavior:'smooth'})}));
+document.getElementById('full').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.()});
+let hdd=[['Set/25',672],['Out/25',2296],['Nov/25',1024],['Dez/25',883],['Jan/26',2318],['Fev/26',2568],['Mar/26',1283],['Abr/26',1695],['Mai/26',0],['Jul/26',0],['Set/26',0],['Nov/26',1011],['Dez/26',475]];
+let vca=[['Set/25',0],['Out/25',13],['Nov/25',0],['Dez/25',2],['Jan/26',0],['Fev/26',0],['Mar/26',0],['Abr/26',0],['Mai/26',0],['Jul/26',0],['Set/26',0],['Nov/26',0],['Dez/26',0]];
+let net=hdd.map(([m,v])=>[m,v+(vca.find(x=>x[0]===m)?.[1]||0)]);
+let ram=[['Abr/26',56],['Mai/26',73],['Ago/26',14],['Out/26',26],['Nov/26',58],['Dez/26',18]];
+let importedRamalData=null; let dataSourceMode='embedded';
+const monthNames={Jan:'Janeiro',Fev:'Fevereiro',Mar:'Março',Abr:'Abril',Mai:'Maio',Jun:'Junho',Jul:'Julho',Ago:'Agosto',Set:'Setembro',Out:'Outubro',Nov:'Novembro',Dez:'Dezembro'};
+function renderVerticalChart(id,data,kind,year,month){
+ const el=document.getElementById(id);let filtered=data.filter(([m])=>(year==='all'||m.endsWith('/'+year.slice(2))) );
+ const max=Math.max(...filtered.map(x=>x[1]),1),unit=kind==='branch'?10:100,ceiling=Math.max(unit,Math.ceil(max/(unit*4))*unit*4);
+ const W=1100,H=330,left=62,right=22,top=34,bottom=64,plotW=W-left-right,plotH=H-top-bottom,step=plotW/Math.max(filtered.length,1),barW=Math.min(48,step*.58);
+ const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+ let svg=`<svg class="vertical-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind==='network'?'Produção mensal de redes em metros':'Produção mensal de ramais em unidades'}">`;
+ for(let i=0;i<=4;i++){const val=ceiling*i/4,y=top+plotH-(i/4)*plotH;svg+=`<line class="gridline" x1="${left}" x2="${W-right}" y1="${y}" y2="${y}"/><text class="axis-label" x="${left-12}" y="${y+4}" text-anchor="end">${fmt(val)}</text>`}
+ filtered.forEach(([label,value],i)=>{const x=left+i*step+(step-barW)/2,h=value/ceiling*plotH,y=top+plotH-h,selected=month!=='all'&&label.startsWith(month+'/'),dim=month!=='all'&&!selected;const color=kind==='branch'?'#00a6db':(label.endsWith('/25')?'#36b66a':'#58c4e8');const labelValue=fmt(value);svg+=`<rect class="${selected?'selected':dim?'dimmed':''}" x="${x}" y="${y}" width="${barW}" height="${Math.max(h,1)}" rx="4" fill="${color}"><title>${label}: ${labelValue}${kind==='network'?' m':' ramais'}</title></rect><text class="value-label" x="${x+barW/2}" y="${Math.max(y-9,top-9)}" text-anchor="middle">${labelValue}</text><text class="month-label" x="${x+barW/2}" y="${H-28}" text-anchor="middle">${label}</text>`});
+ if(!filtered.length)svg+=`<text class="axis-label" x="${W/2}" y="${H/2}" text-anchor="middle">Sem registros para o período selecionado</text>`;
+ svg+='</svg>';el.innerHTML=svg;
+}
+function updateGlobalFilters(){
+ const year=document.getElementById('yearFilter').value,month=document.getElementById('monthFilter').value;
+ renderVerticalChart('networkChart',net,'network',year,month);renderVerticalChart('branchChart',ram,'branch',year,month);
+ const inPeriod=([m])=>(year==='all'||m.endsWith('/'+year.slice(2)))&&(month==='all'||m.startsWith(month+'/'));
+ const sum=data=>data.filter(inPeriod).reduce((a,x)=>a+x[1],0);
+ const selectedHdd=sum(hdd),selectedVca=sum(vca),selectedNet=selectedHdd+selectedVca,selectedRam=sum(ram);
+ const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+ document.getElementById('filteredHdd').textContent=fmt(selectedHdd)+' m';document.getElementById('filteredVca').textContent=fmt(selectedVca)+' m';document.getElementById('filteredNetwork').textContent=fmt(selectedNet)+' m';document.getElementById('filteredBranches').textContent=fmt(selectedRam);
+ document.getElementById('kpiHdd').textContent=fmt(selectedHdd)+' m';document.getElementById('kpiVca').textContent=fmt(selectedVca)+' m';document.getElementById('kpiNetwork').textContent=fmt(selectedNet)+' m';document.getElementById('kpiBranches').textContent=fmt(selectedRam);
+ const yearText=year==='all'?'todos os anos':year,monthText=month==='all'?'todos os meses':monthNames[month];
+ document.getElementById('filterDescription').textContent=month==='all'?`Exibindo a produção mensal de ${yearText}.`:`Exibindo ${monthText} de ${yearText}. O filtro de ano evita misturar dezembro de 2025 com dezembro de 2026.`;
+ document.getElementById('dataSourceNote').textContent=dataSourceMode==='imported'?'Fonte atual: planilha Excel importada. Os indicadores e gráficos foram substituídos pelos lançamentos encontrados nas abas operacionais.':'Fonte atual: base de teste de dezembro/2026 extraída da planilha de Perdizes. Importe o Excel para atualizar todos os períodos.';
+}
+document.getElementById('yearFilter').addEventListener('change',updateGlobalFilters);document.getElementById('monthFilter').addEventListener('change',updateGlobalFilters);
+document.getElementById('clearFilters').addEventListener('click',()=>{document.getElementById('yearFilter').value='all';document.getElementById('monthFilter').value='all';updateGlobalFilters()});
+updateGlobalFilters();
+</script>
+
+<div id="memoryModal" class="memory-modal hide" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+ <div class="memory-box"><div class="memory-top"><div><small>RASTREABILIDADE DOS INDICADORES</small><h2 id="memoryTitle">Memória de cálculo</h2><p class="note">Confira os lançamentos que compõem cada total importado.</p></div><button id="closeMemory" type="button">Fechar ✕</button></div>
+ <div class="memory-controls"><label>Indicador<select id="memoryType"><option value="HDD">Rede HDD (m)</option><option value="VCA">Rede VCA (m)</option><option value="RAMAIS">Ramais (un.)</option></select></label><label>Ano<select id="memoryYear"><option value="2026">2026</option><option value="2025">2025</option><option value="all">Todos</option></select></label><label>Mês<select id="memoryMonth"><option value="all">Todos</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12" selected>Dezembro</option></select></label></div>
+ <div class="memory-total"><span>Total calculado</span><strong id="memoryTotal">0</strong><small id="memoryOrigin">Origem: planilha importada</small></div>
+ <div class="tablewrap memory-table"><table><thead><tr><th>Data</th><th>Área</th><th>Logradouro</th><th>Número</th><th>Status</th><th>Quantidade</th></tr></thead><tbody id="memoryRows"><tr><td colspan="6">Importe uma planilha para visualizar os lançamentos.</td></tr></tbody></table></div>
+ <p class="note" id="memoryFoot"></p></div></div>
+<style>
+.memory-modal{position:fixed;inset:0;z-index:100;background:#031b2bd9;display:grid;place-items:center;padding:18px}.memory-modal.hide{display:none}.memory-box{background:#0d3852;color:#f1f7fa;border:1px solid #39718a;border-radius:14px;width:min(1100px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0006}.memory-top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}.memory-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.memory-controls label{display:grid;gap:6px;color:#b5d0dc;font-size:11px}.memory-controls select{background:#082b45;color:#fff;border:1px solid #39718a;border-radius:7px;padding:10px}.memory-total{background:#124866;border:1px solid #39718a;border-radius:10px;padding:14px;margin-bottom:14px}.memory-total span,.memory-total small{display:block;color:#b5d0dc;font-size:10px}.memory-total strong{display:block;font-size:28px;margin:5px 0;color:#58c4e8}.memory-table{max-height:42vh;overflow:auto}.memory-table table{min-width:760px}.memory-table td{white-space:normal}.memory-table th{position:sticky;top:0;background:#0d3852}.memory-foot{margin-top:10px}@media(max-width:650px){.memory-controls{grid-template-columns:1fr}.memory-box{padding:14px}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(function(){
+ const input=document.getElementById('excelFile'),btn=document.getElementById('analyzeFile');
+ const nameEl=document.getElementById('fileName'),status=document.getElementById('importStatus'),results=document.getElementById('importResults');
+ const applyBtn=document.getElementById('applyImportedData'),applyStatus=document.getElementById('applyStatus');
+ let file=null, pendingRamalSeries=null, pendingRamalTotal=0, pendingRamalRows=0, memoryData={HDD:[],VCA:[],RAMAIS:[]};
+ // Base de teste embutida: lançamentos reais de dezembro/2026 da planilha CONTROLE DE OBRA PERDIZES.
+ memoryData.HDD=[
+  {year:2026,month:12,date:'03/12/2026',area:'ÁREA_2',street:'RUA DONA GERMANE BURCHACHE',number:'584',status:'EXECUTADO',qty:178},
+  {year:2026,month:12,date:'04/12/2026',area:'ÁREA_2',street:'RUA LACERDA DE ALMEIDA',number:'452',status:'EXECUTADO',qty:122},
+  {year:2026,month:12,date:'07/12/2026',area:'ÁREA_2',street:'RUA DESEMBARGADOR GUIMARÃES',number:'155',status:'EXECUTADO',qty:175}
+ ];
+ memoryData.VCA=[];
+ memoryData.RAMAIS=[
+  ['SN','08/12/2026'],['538','08/12/2026'],['532','08/12/2026'],['526','08/12/2026'],['526A','08/12/2026'],['524','08/12/2026'],['SN','08/12/2026'],['496','08/12/2026'],['494','08/12/2026'],
+  ['488','09/12/2026'],['486','09/12/2026'],['478/476','09/12/2026'],['456','09/12/2026'],['442','09/12/2026'],
+  ['424','10/12/2026'],['416','10/12/2026'],['410','10/12/2026'],['404','10/12/2026']
+ ].map(([number,date])=>({year:2026,month:12,date,area:'ÁREA_2',street:'RUA PARAGUAÇU',number,status:'EXECUTADO',qty:1}));
+ const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>{const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return entities[char];});
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
+ function headerAt(rows,terms){
+  for(let i=0;i<Math.min(rows.length,35);i++){
+   const vals=(rows[i]||[]).map(norm);
+   if(terms.every(t=>vals.some(v=>v===t||v.includes(t))))return i;
+  }
+  return -1;
+ }
+ function count(rows,h){return h<0?0:rows.slice(h+1).filter(r=>r.some(v=>v!==null&&v!==undefined&&String(v).trim()!=='' )).length;}
+ function dateParts(v){
+  if(v instanceof Date&&!isNaN(v))return {year:v.getFullYear(),month:v.getMonth()+1};
+  if(typeof v==='number'&&window.XLSX){const p=XLSX.SSF.parse_date_code(v);return p?{year:p.y,month:p.m}:null;}
+  if(typeof v==='string'){
+   const s=v.trim();
+   let m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+   if(m){let y=Number(m[3]);if(y<100)y+=2000;return {year:y,month:Number(m[2])};}
+   const d=new Date(s);if(!isNaN(d))return {year:d.getFullYear(),month:d.getMonth()+1};
+  }
+  return null;
+ }
+ function monthLabel(y,m){return `${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][m-1]}/${String(y).slice(-2)}`;}
+ function numberValue(v){if(typeof v==='number')return Number.isFinite(v)?v:0;if(v===null||v===undefined||String(v).trim()==='')return 0;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:0;}
+ input.addEventListener('change',()=>{
+  file=input.files&&input.files[0]||null;nameEl.textContent=file?file.name:'Nenhum arquivo selecionado';btn.disabled=!file;
+  results.classList.add('hide');applyBtn.disabled=true;pendingRamalSeries=null;memoryData={HDD:[],VCA:[],RAMAIS:[]};dataSourceMode='demo';document.getElementById('openMemory').disabled=true;applyStatus.textContent='';
+  status.className='import-status';status.textContent=file?'Arquivo selecionado. Clique em “Analisar planilha”.':'Aguardando arquivo para análise.';
+ });
+ applyBtn.addEventListener('click',()=>{
+  if(!pendingRamalSeries)return;
+  const aggregate=rows=>{const map=new Map();rows.forEach(x=>{const label=monthLabel(x.year,x.month);map.set(label,(map.get(label)||0)+x.qty);});return [...map.entries()].map(([label,value])=>[label,value]);};
+  ram=aggregate(memoryData.RAMAIS);hdd=aggregate(memoryData.HDD);vca=aggregate(memoryData.VCA);dataSourceMode='imported';
+  const labels=[...new Set([...hdd,...vca,...ram].map(x=>x[0]))].sort((a,b)=>{const [am,ay]=a.split('/'),[bm,by]=b.split('/');return Number(ay)-Number(by)||['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].indexOf(am)-['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].indexOf(bm);});
+  const val=(arr,label)=>arr.find(x=>x[0]===label)?.[1]||0;net=labels.map(label=>[label,val(hdd,label)+val(vca,label)]);
+  importedRamalData=ram;
+  const yearSelect=document.getElementById('yearFilter');
+  const years=[...new Set([...hdd,...vca,...ram].map(x=>Number('20'+x[0].split('/')[1])))].sort();
+  years.forEach(y=>{if(![...yearSelect.options].some(o=>o.value===String(y))){const op=document.createElement('option');op.value=String(y);op.textContent=String(y);yearSelect.appendChild(op);}});
+  const has2026Dec=[...hdd,...vca,...ram].some(x=>x[0]==='Dez/26');
+  if([...yearSelect.options].some(o=>o.value==='2026'))yearSelect.value='2026';
+  if(has2026Dec)document.getElementById('monthFilter').value='Dez';
+  updateGlobalFilters();
+  applyStatus.className='import-status ok';
+  applyStatus.textContent=`Painel atualizado com a planilha: HDD ${hdd.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m, VCA ${vca.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m e ${ram.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} ramais.`;
+ });
+ btn.addEventListener('click',async()=>{
+  if(!file)return;
+  if(!window.XLSX){status.className='import-status err';status.textContent='Leitor Excel indisponível. Verifique a conexão com a internet.';return;}
+  btn.disabled=true;applyBtn.disabled=true;status.className='import-status';status.textContent='Lendo as abas da planilha...';
+  try{
+   const book=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+   let decBranches=0,decBranchRows=0,decNetwork=0,hddTotal=0,vcaTotal=0;
+   const html=[],ramalMonthly=new Map();memoryData={HDD:[],VCA:[],RAMAIS:[]};let ramalHeaderFound=false,ramalQtyFound=false;
+   for(const sheetName of book.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:null,raw:true});
+    const key=norm(sheetName);let h=-1,n=0;
+    if(key==='RAMAIS'){
+     h=headerAt(rows,['STATUS','DATA','LOGRADOURO']);n=count(rows,h);
+     if(h>=0){
+      const head=rows[h]||[];
+      const di=head.findIndex(v=>norm(v)==='DATA');
+      const qi=head.findIndex(v=>norm(v).includes('QTD. RAMAL'));
+      ramalHeaderFound=di>=0;ramalQtyFound=qi>=0;
+      if(di<0||qi<0)throw new Error('Não encontrei as colunas DATA e QTD. RAMAL na aba RAMAIS.');
+      const si=head.findIndex(v=>norm(v)==='STATUS'),ai=head.findIndex(v=>norm(v)==='ÁREA'),li=head.findIndex(v=>norm(v)==='LOGRADOURO'),ni=head.findIndex(v=>norm(v)==='NÚMERO');
+      rows.slice(h+1).forEach(r=>{
+       const dp=dateParts(r[di]);if(!dp||dp.month<1||dp.month>12)return;
+       const qty=numberValue(r[qi]);if(qty<=0)return;
+       const rec={year:dp.year,month:dp.month,date:r[di] instanceof Date?r[di].toLocaleDateString('pt-BR'):String(r[di]??''),area:r[ai]??'',street:r[li]??'',number:r[ni]??'',status:r[si]??'',qty};memoryData.RAMAIS.push(rec);
+       const keyMonth=`${dp.year}-${String(dp.month).padStart(2,'0')}`;
+       const item=ramalMonthly.get(keyMonth)||{year:dp.year,month:dp.month,value:0,rows:0};
+       item.value+=qty;item.rows+=1;ramalMonthly.set(keyMonth,item);
+       if(dp.year===2026&&dp.month===12){decBranches+=qty;decBranchRows+=1;}
+      });
+     }
+    }else if(key==='REDES'){
+     h=headerAt(rows,['STATUS','DATA ASSENTAMENTO','HDD METRAGEM']);n=count(rows,h);
+     if(h>=0){const head=rows[h]||[],di=head.findIndex(v=>norm(v)==='DATA ASSENTAMENTO'),hi=head.findIndex(v=>norm(v)==='HDD METRAGEM'),vi=head.findIndex(v=>norm(v)==='VCA METRAGEM'),si=head.findIndex(v=>norm(v)==='STATUS'),ai=head.findIndex(v=>norm(v)==='ÁREA'),li=head.findIndex(v=>norm(v)==='LOGRADOURO'),ni=head.findIndex(v=>norm(v)==='Nº');
+      rows.slice(h+1).forEach(r=>{const dp=dateParts(r[di]);if(!dp)return;const hv=numberValue(r[hi]),vv=numberValue(r[vi]);hddTotal+=hv;vcaTotal+=vv;const base={year:dp.year,month:dp.month,date:r[di] instanceof Date?r[di].toLocaleDateString('pt-BR'):String(r[di]??''),area:r[ai]??'',street:r[li]??'',number:r[ni]??'',status:r[si]??''};if(hv>0)memoryData.HDD.push({...base,qty:hv});if(vv>0)memoryData.VCA.push({...base,qty:vv});if(dp.year===2026&&dp.month===12)decNetwork+=hv+vv;});}
+    }else if(key==='REDE - VCA'){h=headerAt(rows,['STATUS','DATA ASSENTAMENTO','METRAGEM']);n=count(rows,h);}
+    else n=rows.filter(r=>r.some(v=>v!==null&&v!==undefined&&String(v).trim()!=='')).length;
+    const core=['REDES','RAMAIS','REDE - VCA'].includes(key);
+    html.push(`<tr><td>${escapeHtml(sheetName)}</td><td>${n.toLocaleString('pt-BR')}</td><td><span class="pill ${core?'blue':''}">${core?'Aba operacional':'Identificada'}</span></td></tr>`);
+   }
+   pendingRamalSeries=[...ramalMonthly.values()].sort((a,b)=>a.year-b.year||a.month-b.month).map(x=>({...x,label:monthLabel(x.year,x.month)}));
+   pendingRamalTotal=pendingRamalSeries.reduce((s,x)=>s+x.value,0);pendingRamalRows=pendingRamalSeries.reduce((s,x)=>s+x.rows,0);
+   document.getElementById('sheetRows').innerHTML=html.join('');
+   document.getElementById('importStats').innerHTML=[['Abas identificadas',book.SheetNames.length],['Ramais em dez/2026',decBranches.toLocaleString('pt-BR')],['Registros de ramais em dez/2026',decBranchRows.toLocaleString('pt-BR')]].map(a=>`<div class="import-stat"><small>${a[0]}</small><strong>${a[1]}</strong></div>`).join('');
+   document.getElementById('importDetail').textContent=`Arquivo: ${file.name}. Aba RAMAIS: ${ramalHeaderFound?'coluna DATA identificada':'DATA não identificada'}; ${ramalQtyFound?'coluna QTD. RAMAL identificada':'QTD. RAMAL não identificada'}. Foram somadas as quantidades por mês e ano, sem filtrar pelo STATUS. REDES: HDD ${hddTotal.toLocaleString('pt-BR',{maximumFractionDigits:1})} m e VCA ${vcaTotal.toLocaleString('pt-BR',{maximumFractionDigits:1})} m; rede em dez/2026: ${decNetwork.toLocaleString('pt-BR',{maximumFractionDigits:1})} m.`;
+   results.classList.remove('hide');applyBtn.disabled=!pendingRamalSeries.length;document.getElementById('openMemory').disabled=false;
+   status.className='import-status ok';status.textContent=`Leitura concluída: ${book.SheetNames.length} abas identificadas. Dezembro/2026: ${decBranches.toLocaleString('pt-BR')} ramais em ${decBranchRows} registros e ${decNetwork.toLocaleString('pt-BR',{maximumFractionDigits:1})} m de rede (HDD + VCA). Clique em “Aplicar dados importados ao painel”.`;
+  }catch(e){console.error(e);status.className='import-status err';status.textContent=e.message||'Não foi possível ler o arquivo. Confira se é uma planilha Excel válida.';}
+  finally{btn.disabled=!file;}
+ });
+ const modal=document.getElementById('memoryModal');
+ function renderMemory(){const type=document.getElementById('memoryType').value,year=document.getElementById('memoryYear').value,month=document.getElementById('memoryMonth').value;const data=(memoryData[type]||[]).filter(x=>(year==='all'||String(x.year)===year)&&(month==='all'||String(x.month)===month));const total=data.reduce((a,x)=>a+x.qty,0);document.getElementById('memoryTotal').textContent=total.toLocaleString('pt-BR',{maximumFractionDigits:2})+(type==='RAMAIS'?' un.':' m');document.getElementById('memoryOrigin').textContent=type==='RAMAIS'?'Origem: RAMAIS · DATA × QTD. RAMAL':`Origem: REDES · DATA ASSENTAMENTO × ${type==='HDD'?'HDD METRAGEM':'VCA METRAGEM'}`;document.getElementById('memoryRows').innerHTML=data.length?data.map(x=>`<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.area)}</td><td>${escapeHtml(x.street)}</td><td>${escapeHtml(x.number)}</td><td>${escapeHtml(x.status)}</td><td>${x.qty.toLocaleString('pt-BR',{maximumFractionDigits:2})}</td></tr>`).join(''):'<tr><td colspan="6">Nenhum lançamento para os filtros selecionados.</td></tr>';document.getElementById('memoryFoot').textContent=`${data.length} lançamento(s) considerados. Soma calculada diretamente das linhas da aba de origem; valores zerados e datas vazias não entram no total.`;}
+ document.getElementById('openMemory').addEventListener('click',()=>{modal.classList.remove('hide');renderMemory();});document.getElementById('closeMemory').addEventListener('click',()=>modal.classList.add('hide'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hide')});['memoryType','memoryYear','memoryMonth'].forEach(id=>document.getElementById(id).addEventListener('change',renderMemory));
+})();
+</script>
+</body></html>

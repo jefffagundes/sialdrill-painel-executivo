@@ -1,0 +1,7 @@
+ANTES DE COMPARTILHAR O LINK
+
+1. O repositório GitHub deve permanecer Private.
+2. Configure Cloudflare Pages para usar este repositório privado.
+3. Configure Cloudflare Access para exigir autenticação e liberar somente os e-mails autorizados.
+4. Teste em janela anônima: sem autenticação, o conteúdo não deve aparecer.
+5. Esta versão é estática. A importação Excel é local ao navegador e não sincroniza os dados entre usuários.
