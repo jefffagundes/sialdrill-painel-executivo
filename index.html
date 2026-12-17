@@ -118,7 +118,7 @@ footer{color:#94b4c3}
   <div class="filter-head"><div><small>FILTROS DO PAINEL</small><h2 style="margin-top:5px">Período de análise</h2></div><span class="pill">Aplicação global</span></div>
   <div class="filter-controls">
    <label>Ano<select id="yearFilter"><option value="all">Todos os anos (histórico)</option><option value="2025">2025 · Histórico</option><option value="2026" selected>2026 · Atual</option></select></label>
-   <label>Mês<select id="monthFilter"><option value="all">Todos os meses</option><option value="Jan">Janeiro</option><option value="Fev">Fevereiro</option><option value="Mar">Março</option><option value="Abr">Abril</option><option value="Mai">Maio</option><option value="Jun">Junho</option><option value="Jul">Julho</option><option value="Ago">Agosto</option><option value="Set">Setembro</option><option value="Out">Outubro</option><option value="Nov">Novembro</option><option value="Dez" selected>Dezembro</option></select></label>
+   <label>Mês<select id="monthFilter"><option value="all" selected>Todos os meses</option><option value="Jan">Janeiro</option><option value="Fev">Fevereiro</option><option value="Mar">Março</option><option value="Abr">Abril</option><option value="Mai">Maio</option><option value="Jun">Junho</option><option value="Jul">Julho</option><option value="Ago">Agosto</option><option value="Set">Setembro</option><option value="Out">Outubro</option><option value="Nov">Novembro</option><option value="Dez">Dezembro</option></select></label>
    <button id="clearFilters" type="button">Limpar filtros</button>
   </div>
   <p class="note" id="filterDescription">Exibindo somente 2026. Os dados históricos de 2025 ficam separados quando o ano é selecionado.</p><p class="note" id="dataSourceNote">Fonte atual: valores demonstrativos do painel. Importe o Excel para substituir pelos dados da planilha.</p>
@@ -151,9 +151,7 @@ footer{color:#94b4c3}
   </section>
   <section><h2>02 / Produção mensal de redes</h2><p class="sub">HDD + VCA · metros por data de execução. Cada coluna representa a produção registrada no mês.</p><div class="chart-wrap" id="networkChart"></div><div class="chart-legend"><span><i></i>2025</span><span><i class="light"></i>2026</span></div></section>
   <section><h2>03 / Produção mensal de ramais</h2><p class="sub">Quantidade de ramais registrada por data na aba RAMAIS.</p><div class="chart-wrap" id="branchChart"></div><div class="chart-legend"><span><i class="gold"></i>Ramais lançados</span></div></section>
-  <section><h2>04 / Produção por área</h2><p class="sub">Consolidação dos registros detalhados nas abas REDES e RAMAIS.</p><div class="tablewrap"><table><thead><tr><th>Área</th><th>HDD (m)</th><th>VCA (m)</th><th>Ramais</th><th>Registros de rede</th></tr></thead><tbody id="areaProductionRows">
-   <tr><td>Área 1</td><td>10.184,0</td><td>144,2</td><td>117</td><td>117</td></tr><tr><td>Área 2</td><td>3.566,0</td><td>10,0</td><td>110</td><td>28</td></tr><tr><td><b>Total detalhado</b></td><td><b>13.750,0</b></td><td><b>154,2</b></td><td><b>227</b></td><td><b>145</b></td></tr>
-  </tbody></table></div><p class="note" id="areaProductionNote">A contagem de registros de rede considera linhas preenchidas com status e área; a metragem é somada pelas colunas HDD e VCA. Os valores serão recalculados após importar e aplicar uma planilha.</p></section>
+  <section><h2>04 / Produção por área</h2><p class="sub">Consolidação dos registros detalhados nas abas REDES e RAMAIS.</p><div class="tablewrap"><table><thead><tr><th>Área</th><th>HDD (m)</th><th>VCA (m)</th><th>Ramais</th><th>Registros de rede</th></tr></thead><tbody id="areaProductionRows"><tr><td colspan="5">Aguardando leitura da planilha Excel.</td></tr></tbody></table></div><p class="note" id="areaProductionNote">Aguardando importação da planilha. Após aplicar os dados, a tabela será calculada pelas abas REDES e RAMAIS, agrupada por área.</p></section>
   <div class="cols">
    <section><h2>05 / Outros controles registrados</h2><div class="tablewrap"><table><tbody><tr><td>Georadar — metragem total</td><td><b>1.527 m</b></td></tr><tr><td>Testes de estanqueidade — metragem resumida</td><td><b>8.834 m</b></td></tr><tr><td>Válvulas</td><td><b>41 un.</b></td></tr><tr><td>Descargas</td><td><b>5 un.</b></td></tr><tr><td>Interligações</td><td><b>19 un.</b></td></tr><tr><td>Capeamento — resumo</td><td><b>0</b></td></tr><tr><td>As Built — resumo</td><td><b>0</b></td></tr></tbody></table></div><p class="note">Os zeros representam os resumos exibidos nas respectivas abas na data da planilha; não significam necessariamente ausência de atividade fora desses registros.</p></section>
   </div>
@@ -305,9 +303,7 @@ updateGlobalFilters();
   const yearSelect=document.getElementById('yearFilter');
   const years=[...new Set([...hdd,...vca,...ram].map(x=>Number('20'+x[0].split('/')[1])))].sort();
   years.forEach(y=>{if(![...yearSelect.options].some(o=>o.value===String(y))){const op=document.createElement('option');op.value=String(y);op.textContent=String(y);yearSelect.appendChild(op);}});
-  const has2026Dec=[...hdd,...vca,...ram].some(x=>x[0]==='Dez/26');
   if([...yearSelect.options].some(o=>o.value==='2026'))yearSelect.value='2026';
-  if(has2026Dec)document.getElementById('monthFilter').value='Dez';
   updateGlobalFilters();
   applyStatus.className='import-status ok';
   applyStatus.textContent=`Painel atualizado com a planilha: HDD ${hdd.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m, VCA ${vca.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m e ${ram.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} ramais.`;
@@ -349,9 +345,12 @@ updateGlobalFilters();
       if(di<0||qi<0)throw new Error('Não encontrei as colunas DATA e QTD. RAMAL na aba RAMAIS.');
       const si=findCol(head,['STATUS']),ai=findCol(head,['ÁREA','AREA']),li=findCol(head,['LOGRADOURO']),ni=findCol(head,['NÚMERO','NUMERO']);
       rows.slice(h+1).forEach(r=>{
-       const dp=dateParts(r[di]);if(!dp||dp.month<1||dp.month>12)return;
        const qty=numberValue(r[qi]);if(qty<=0)return;
-       const rec={year:dp.year,month:dp.month,date:r[di] instanceof Date?r[di].toLocaleDateString('pt-BR'):String(r[di]??''),area:r[ai]??'',street:r[li]??'',number:r[ni]??'',status:r[si]??'',qty};memoryData.RAMAIS.push(rec);pendingAreaData.RAMAIS.push({area:rec.area,qty});
+       const area=r[ai]??'';
+       // A produção por área não depende da data: considera toda linha com quantidade lançada.
+       pendingAreaData.RAMAIS.push({area,qty});
+       const dp=dateParts(r[di]);if(!dp||dp.month<1||dp.month>12)return;
+       const rec={year:dp.year,month:dp.month,date:r[di] instanceof Date?r[di].toLocaleDateString('pt-BR'):String(r[di]??''),area,street:r[li]??'',number:r[ni]??'',status:r[si]??'',qty};memoryData.RAMAIS.push(rec);
        const keyMonth=`${dp.year}-${String(dp.month).padStart(2,'0')}`;
        const item=ramalMonthly.get(keyMonth)||{year:dp.year,month:dp.month,value:0,rows:0};
        item.value+=qty;item.rows+=1;ramalMonthly.set(keyMonth,item);
@@ -361,7 +360,13 @@ updateGlobalFilters();
     }else if(key==='REDES'){
      h=headerAt(rows,['STATUS','DATA ASSENTAMENTO','HDD METRAGEM']);n=count(rows,h);
      if(h>=0){const head=rows[h]||[],di=findCol(head,['DATA ASSENTAMENTO','DATA DE ASSENTAMENTO']),hi=findCol(head,['HDD METRAGEM']),vi=findCol(head,['VCA METRAGEM']),si=findCol(head,['STATUS']),ai=findCol(head,['ÁREA','AREA']),li=findCol(head,['LOGRADOURO']),ni=findCol(head,['Nº','NUMERO','NÚMERO']);
-      rows.slice(h+1).forEach(r=>{const dp=dateParts(r[di]);if(!dp)return;const hv=numberValue(r[hi]),vv=numberValue(r[vi]);hddTotal+=hv;vcaTotal+=vv;const base={year:dp.year,month:dp.month,date:r[di] instanceof Date?r[di].toLocaleDateString('pt-BR'):String(r[di]??''),area:r[ai]??'',street:r[li]??'',number:r[ni]??'',status:r[si]??''};pendingAreaData.REDES.push({area:base.area,status:base.status,hdd:hv,vca:vv});if(hv>0)memoryData.HDD.push({...base,qty:hv});if(vv>0)memoryData.VCA.push({...base,qty:vv});if(dp.year===2026&&dp.month===12)decNetwork+=hv+vv;});}
+      rows.slice(h+1).forEach(r=>{const hv=numberValue(r[hi]),vv=numberValue(r[vi]),area=r[ai]??'',status=r[si]??'';hddTotal+=hv;vcaTotal+=vv;
+       // A tabela por área soma os campos da REDES mesmo se a data estiver vazia.
+       if(String(area).trim()||String(status).trim()||hv!==0||vv!==0)pendingAreaData.REDES.push({area,status,hdd:hv,vca:vv});
+       const dp=dateParts(r[di]);if(!dp)return;
+       const base={year:dp.year,month:dp.month,date:r[di] instanceof Date?r[di].toLocaleDateString('pt-BR'):String(r[di]??''),area,street:r[li]??'',number:r[ni]??'',status};
+       if(hv>0)memoryData.HDD.push({...base,qty:hv});if(vv>0)memoryData.VCA.push({...base,qty:vv});if(dp.year===2026&&dp.month===12)decNetwork+=hv+vv;
+      });}
     }else if(key==='REDE - VCA'){h=headerAt(rows,['STATUS','DATA ASSENTAMENTO','METRAGEM']);n=count(rows,h);}
     else n=rows.filter(r=>r.some(v=>v!==null&&v!==undefined&&String(v).trim()!=='')).length;
     const core=['REDES','RAMAIS','REDE - VCA'].includes(key);
