@@ -237,7 +237,10 @@ updateGlobalFilters();
  const input=document.getElementById('excelFile'),btn=document.getElementById('analyzeFile');
  const nameEl=document.getElementById('fileName'),status=document.getElementById('importStatus'),results=document.getElementById('importResults');
  const applyBtn=document.getElementById('applyImportedData'),applyStatus=document.getElementById('applyStatus');
- let file=null, pendingRamalSeries=null, pendingRamalTotal=0, pendingRamalRows=0, memoryData={HDD:[],VCA:[],RAMAIS:[]}, pendingAreaData={REDES:[],RAMAIS:[]};
+ const API_BASE='https://sialdrill-painel-api.jeffersonfagundes-ti.workers.dev';
+ const CONSORCIO='perdizes';
+ let loadingFromServer=false;
+ let file=null, pendingRamalSeries=null, pendingRamalTotal=0, pendingRamalRows=0, memoryData={HDD:[],VCA:[],RAMAIS:[]}, pendingAreaData={REDES:[],RAMAIS:[]}, pendingWorkbookSheets={};
  // Base de teste embutida: lançamentos reais de dezembro/2026 da planilha CONTROLE DE OBRA PERDIZES.
  memoryData.HDD=[
   {year:2026,month:12,date:'03/12/2026',area:'ÁREA_2',street:'RUA DONA GERMANE BURCHACHE',number:'584',status:'EXECUTADO',qty:178},
@@ -289,10 +292,10 @@ updateGlobalFilters();
  }
  input.addEventListener('change',()=>{
   file=input.files&&input.files[0]||null;nameEl.textContent=file?file.name:'Nenhum arquivo selecionado';btn.disabled=!file;
-  results.classList.add('hide');applyBtn.disabled=true;pendingRamalSeries=null;memoryData={HDD:[],VCA:[],RAMAIS:[]};pendingAreaData={REDES:[],RAMAIS:[]};dataSourceMode='demo';document.getElementById('openMemory').disabled=true;applyStatus.textContent='';
+  results.classList.add('hide');applyBtn.disabled=true;pendingRamalSeries=null;memoryData={HDD:[],VCA:[],RAMAIS:[]};pendingAreaData={REDES:[],RAMAIS:[]};pendingWorkbookSheets={};dataSourceMode='demo';document.getElementById('openMemory').disabled=true;applyStatus.textContent='';
   status.className='import-status';status.textContent=file?'Arquivo selecionado. Clique em “Analisar planilha”.':'Aguardando arquivo para análise.';
  });
- applyBtn.addEventListener('click',()=>{
+ applyBtn.addEventListener('click',async()=>{
   if(!pendingRamalSeries)return;
   const aggregate=rows=>{const map=new Map();rows.forEach(x=>{const label=monthLabel(x.year,x.month);map.set(label,(map.get(label)||0)+x.qty);});return [...map.entries()].map(([label,value])=>[label,value]);};
   ram=aggregate(memoryData.RAMAIS);hdd=aggregate(memoryData.HDD);vca=aggregate(memoryData.VCA);dataSourceMode='imported';renderAreaProduction(pendingAreaData);
@@ -308,6 +311,21 @@ updateGlobalFilters();
   updateGlobalFilters();
   applyStatus.className='import-status ok';
   applyStatus.textContent=`Painel atualizado com a planilha: HDD ${hdd.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m, VCA ${vca.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m e ${ram.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} ramais.`;
+  if(!loadingFromServer){
+   applyBtn.disabled=true;
+   applyStatus.textContent+=' Salvando no banco central...';
+   try{
+    const payload={schemaVersion:1,consorcio:CONSORCIO,arquivoNome:file?.name||'Base carregada',atualizadoPor:'Usuário do painel',importadoEm:new Date().toISOString(),sheetNames:Object.keys(pendingWorkbookSheets),sheets:pendingWorkbookSheets,memoryData,pendingAreaData,monthly:{hdd,vca,ram,net},source:'excel-import'};
+    const response=await fetch(`${API_BASE}/api/dados`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consorcio:CONSORCIO,arquivoNome:payload.arquivoNome,atualizadoPor:payload.atualizadoPor,dados:payload})});
+    const result=await response.json();
+    if(!response.ok||result.status!=='sucesso')throw new Error(result.erro||result.mensagem||`Falha HTTP ${response.status}`);
+    applyStatus.className='import-status ok';
+    applyStatus.textContent=`Dados aplicados e salvos no banco central. Arquivo: ${payload.arquivoNome}. Próximos acessos carregarão esta versão automaticamente.`;
+   }catch(error){
+    console.error(error);applyStatus.className='import-status err';
+    applyStatus.textContent=`Painel atualizado apenas neste navegador, mas não foi possível salvar no banco: ${error.message}`;
+   }finally{applyBtn.disabled=false;}
+  }
  });
  btn.addEventListener('click',async()=>{
   if(!file)return;
@@ -319,6 +337,7 @@ updateGlobalFilters();
    const html=[],ramalMonthly=new Map();memoryData={HDD:[],VCA:[],RAMAIS:[]};pendingAreaData={REDES:[],RAMAIS:[]};let ramalHeaderFound=false,ramalQtyFound=false;
    for(const sheetName of book.SheetNames){
     const rows=XLSX.utils.sheet_to_json(book.Sheets[sheetName],{header:1,defval:null,raw:true});
+    pendingWorkbookSheets[sheetName]=rows;
     const key=norm(sheetName);let h=-1,n=0;
     if(key==='RAMAIS'){
      h=headerAt(rows,['STATUS','DATA','LOGRADOURO']);n=count(rows,h);
@@ -361,6 +380,38 @@ updateGlobalFilters();
  const modal=document.getElementById('memoryModal');
  function renderMemory(){const type=document.getElementById('memoryType').value,year=document.getElementById('memoryYear').value,month=document.getElementById('memoryMonth').value;const data=(memoryData[type]||[]).filter(x=>(year==='all'||String(x.year)===year)&&(month==='all'||String(x.month)===month));const total=data.reduce((a,x)=>a+x.qty,0);document.getElementById('memoryTotal').textContent=total.toLocaleString('pt-BR',{maximumFractionDigits:2})+(type==='RAMAIS'?' un.':' m');document.getElementById('memoryOrigin').textContent=type==='RAMAIS'?'Origem: RAMAIS · DATA × QTD. RAMAL':`Origem: REDES · DATA ASSENTAMENTO × ${type==='HDD'?'HDD METRAGEM':'VCA METRAGEM'}`;document.getElementById('memoryRows').innerHTML=data.length?data.map(x=>`<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.area)}</td><td>${escapeHtml(x.street)}</td><td>${escapeHtml(x.number)}</td><td>${escapeHtml(x.status)}</td><td>${x.qty.toLocaleString('pt-BR',{maximumFractionDigits:2})}</td></tr>`).join(''):'<tr><td colspan="6">Nenhum lançamento para os filtros selecionados.</td></tr>';document.getElementById('memoryFoot').textContent=`${data.length} lançamento(s) considerados. Soma calculada diretamente das linhas da aba de origem; valores zerados e datas vazias não entram no total.`;}
  document.getElementById('openMemory').addEventListener('click',()=>{modal.classList.remove('hide');renderMemory();});document.getElementById('closeMemory').addEventListener('click',()=>modal.classList.add('hide'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hide')});['memoryType','memoryYear','memoryMonth'].forEach(id=>document.getElementById(id).addEventListener('change',renderMemory));
+
+ // Carrega a última versão centralizada no D1 ao abrir o painel.
+ (async function loadCentralVersion(){
+  try{
+   const response=await fetch(`${API_BASE}/api/dados?consorcio=${CONSORCIO}`,{cache:'no-store'});
+   if(!response.ok)throw new Error(`HTTP ${response.status}`);
+   const result=await response.json();
+   const saved=result?.dados?.dados;
+   if(!saved||!saved.memoryData||!saved.monthly){
+    applyStatus.textContent='Banco conectado. Ainda não há uma importação completa salva; exibindo a base de demonstração.';
+    return;
+   }
+   memoryData=saved.memoryData;
+   pendingAreaData=saved.pendingAreaData||{REDES:[],RAMAIS:[]};
+   pendingWorkbookSheets=saved.sheets||{};
+   hdd=saved.monthly.hdd||[];vca=saved.monthly.vca||[];ram=saved.monthly.ram||[];net=saved.monthly.net||[];
+   importedRamalData=ram;dataSourceMode='imported';
+   const monthMap=new Map();
+   (memoryData.RAMAIS||[]).forEach(row=>{const k=`${row.year}-${String(row.month).padStart(2,'0')}`;const x=monthMap.get(k)||{year:row.year,month:row.month,value:0,rows:0};x.value+=Number(row.qty)||0;x.rows++;monthMap.set(k,x);});
+   pendingRamalSeries=[...monthMap.values()];pendingRamalTotal=pendingRamalSeries.reduce((a,x)=>a+x.value,0);pendingRamalRows=pendingRamalSeries.reduce((a,x)=>a+x.rows,0);
+   document.getElementById('openMemory').disabled=false;
+   applyBtn.disabled=false;loadingFromServer=true;applyBtn.click();loadingFromServer=false;
+   const meta=result.dados;
+   applyStatus.className='import-status ok';
+   applyStatus.textContent=`Última versão carregada do banco: ${meta.arquivo_nome||'arquivo registrado'} · ${meta.atualizado_em?new Date(meta.atualizado_em).toLocaleString('pt-BR'):'data não informada'}.`;
+   document.getElementById('importDetail').textContent=`Base central carregada automaticamente. Arquivo: ${meta.arquivo_nome||'não informado'}. A memória de cálculo e as abas da planilha foram recuperadas do banco.`;
+  }catch(error){
+   console.error('Falha ao carregar a base central:',error);
+   applyStatus.className='import-status err';
+   applyStatus.textContent=`Não foi possível consultar a base central. A página está exibindo a base local de demonstração. Detalhe: ${error.message}`;
+  }
+ })();
 })();
 </script>
 </body></html>
