@@ -304,6 +304,7 @@ updateGlobalFilters();
   const years=[...new Set([...hdd,...vca,...ram].map(x=>Number('20'+x[0].split('/')[1])))].sort();
   years.forEach(y=>{if(![...yearSelect.options].some(o=>o.value===String(y))){const op=document.createElement('option');op.value=String(y);op.textContent=String(y);yearSelect.appendChild(op);}});
   if([...yearSelect.options].some(o=>o.value==='2026'))yearSelect.value='2026';
+  document.getElementById('monthFilter').value='all';
   updateGlobalFilters();
   applyStatus.className='import-status ok';
   applyStatus.textContent=`Painel atualizado com a planilha: HDD ${hdd.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m, VCA ${vca.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} m e ${ram.reduce((a,x)=>a+x[1],0).toLocaleString('pt-BR')} ramais.`;
@@ -312,9 +313,23 @@ updateGlobalFilters();
    applyStatus.textContent+=' Salvando no banco central...';
    try{
     const payload={schemaVersion:1,consorcio:CONSORCIO,arquivoNome:file?.name||'Base carregada',atualizadoPor:'Usuário do painel',importadoEm:new Date().toISOString(),sheetNames:Object.keys(pendingWorkbookSheets),sheets:pendingWorkbookSheets,memoryData,pendingAreaData,monthly:{hdd,vca,ram,net},source:'excel-import'};
-    const response=await fetch(`${API_BASE}/api/dados`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consorcio:CONSORCIO,arquivoNome:payload.arquivoNome,atualizadoPor:payload.atualizadoPor,dados:payload})});
-    const result=await response.json();
-    if(!response.ok||result.status!=='sucesso')throw new Error(result.erro||result.mensagem||`Falha HTTP ${response.status}`);
+    // Envia o JSON em blocos pequenos para evitar SQLITE_TOOBIG no D1.
+    const serialized=JSON.stringify(payload);
+    const chunkSize=25000;
+    const chunks=[];
+    for(let i=0;i<serialized.length;i+=chunkSize)chunks.push(serialized.slice(i,i+chunkSize));
+    const startResponse=await fetch(`${API_BASE}/api/upload/iniciar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consorcio:CONSORCIO,arquivoNome:payload.arquivoNome,atualizadoPor:payload.atualizadoPor,totalBlocos:chunks.length,totalCaracteres:serialized.length})});
+    const startResult=await startResponse.json();
+    if(!startResponse.ok||startResult.status!=='sucesso')throw new Error(startResult.erro||startResult.mensagem||`Falha ao iniciar envio: HTTP ${startResponse.status}`);
+    for(let i=0;i<chunks.length;i++){
+     const blockResponse=await fetch(`${API_BASE}/api/upload/bloco`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({versaoId:startResult.versaoId,indice:i,conteudo:chunks[i]})});
+     const blockResult=await blockResponse.json();
+     if(!blockResponse.ok||blockResult.status!=='sucesso')throw new Error(blockResult.erro||`Falha ao enviar bloco ${i+1}: HTTP ${blockResponse.status}`);
+     applyStatus.textContent=`Salvando no banco central... bloco ${i+1} de ${chunks.length}.`;
+    }
+    const finishResponse=await fetch(`${API_BASE}/api/upload/finalizar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({versaoId:startResult.versaoId})});
+    const result=await finishResponse.json();
+    if(!finishResponse.ok||result.status!=='sucesso')throw new Error(result.erro||result.mensagem||`Falha ao publicar versão: HTTP ${finishResponse.status}`);
     applyStatus.className='import-status ok';
     applyStatus.textContent=`Dados aplicados e salvos no banco central. Arquivo: ${payload.arquivoNome}. Próximos acessos carregarão esta versão automaticamente.`;
    }catch(error){
