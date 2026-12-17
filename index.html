@@ -86,7 +86,18 @@ section,.panel{padding:21px}
 .vertical-chart .gridline{stroke:rgba(143,190,207,.2);stroke-dasharray:3 5}
 .vertical-chart .axis-label,.vertical-chart .month-label{fill:#b9d0dc}
 .vertical-chart .value-label{fill:#f5fbfd;font-weight:700}
-.vertical-chart rect{filter:drop-shadow(0 3px 4px rgba(0,0,0,.15));rx:5}
+
+/* Modernização restrita aos gráficos: sem alterar cartões, filtros ou estrutura */
+.chart-wrap{position:relative}
+.vertical-chart{overflow:visible}
+.vertical-chart rect{filter:drop-shadow(0 4px 7px rgba(0,0,0,.22));rx:7;transition:filter .18s ease,opacity .18s ease,transform .18s ease}
+.vertical-chart rect:hover{filter:drop-shadow(0 0 9px rgba(99,199,232,.58)) brightness(1.12);opacity:1}
+.vertical-chart .month-label{font-size:12px;fill:#c8dce7}
+.vertical-chart .value-label{font-size:12px;paint-order:stroke;stroke:#0d3550;stroke-width:2px;stroke-linejoin:round}
+.chart-tooltip{position:absolute;z-index:5;display:none;pointer-events:none;min-width:142px;padding:10px 12px;border:1px solid rgba(99,199,232,.55);border-radius:10px;background:rgba(4,25,42,.96);box-shadow:0 10px 28px rgba(0,0,0,.32);color:#f4f9fc;font-size:12px;line-height:1.45;backdrop-filter:blur(8px)}
+.chart-tooltip strong{display:block;color:#72d5f1;font-size:11px;letter-spacing:.04em;margin-bottom:3px}
+.chart-tooltip span{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+
 .chart-legend{gap:18px;margin-top:12px}
 table{border-spacing:0}
 th{color:#70d0ec;font-weight:700}
@@ -188,15 +199,38 @@ let ram=[['Abr/26',56],['Mai/26',73],['Ago/26',14],['Out/26',26],['Nov/26',58],[
 let importedRamalData=null; let dataSourceMode='embedded';
 const monthNames={Jan:'Janeiro',Fev:'Fevereiro',Mar:'Março',Abr:'Abril',Mai:'Maio',Jun:'Junho',Jul:'Julho',Ago:'Agosto',Set:'Setembro',Out:'Outubro',Nov:'Novembro',Dez:'Dezembro'};
 function renderVerticalChart(id,data,kind,year,month){
- const el=document.getElementById(id);let filtered=data.filter(([m])=>(year==='all'||m.endsWith('/'+year.slice(2))) );
+ const el=document.getElementById(id);
+ let filtered=data.filter(([m])=>(year==='all'||m.endsWith('/'+year.slice(2))) );
  const max=Math.max(...filtered.map(x=>x[1]),1),unit=kind==='branch'?10:100,ceiling=Math.max(unit,Math.ceil(max/(unit*4))*unit*4);
  const W=1100,H=330,left=62,right=22,top=34,bottom=64,plotW=W-left-right,plotH=H-top-bottom,step=plotW/Math.max(filtered.length,1),barW=Math.min(48,step*.58);
  const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
- let svg=`<svg class="vertical-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind==='network'?'Produção mensal de redes em metros':'Produção mensal de ramais em unidades'}">`;
+ const suffix=kind==='network'?'m':'ramais';
+ const gradientId=`grad-${id}`;
+ let svg=`<svg class="vertical-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${kind==='network'?'Produção mensal de redes em metros':'Produção mensal de ramais em unidades'}"><defs><linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${kind==='branch'?'#45d5f0':'#83e0f7'}"/><stop offset="100%" stop-color="${kind==='branch'?'#008bbd':'#269bc4'}"/></linearGradient></defs>`;
  for(let i=0;i<=4;i++){const val=ceiling*i/4,y=top+plotH-(i/4)*plotH;svg+=`<line class="gridline" x1="${left}" x2="${W-right}" y1="${y}" y2="${y}"/><text class="axis-label" x="${left-12}" y="${y+4}" text-anchor="end">${fmt(val)}</text>`}
- filtered.forEach(([label,value],i)=>{const x=left+i*step+(step-barW)/2,h=value/ceiling*plotH,y=top+plotH-h,selected=month!=='all'&&label.startsWith(month+'/'),dim=month!=='all'&&!selected;const color=kind==='branch'?'#00a6db':(label.endsWith('/25')?'#36b66a':'#58c4e8');const labelValue=fmt(value);svg+=`<rect class="${selected?'selected':dim?'dimmed':''}" x="${x}" y="${y}" width="${barW}" height="${Math.max(h,1)}" rx="4" fill="${color}"><title>${label}: ${labelValue}${kind==='network'?' m':' ramais'}</title></rect><text class="value-label" x="${x+barW/2}" y="${Math.max(y-9,top-9)}" text-anchor="middle">${labelValue}</text><text class="month-label" x="${x+barW/2}" y="${H-28}" text-anchor="middle">${label}</text>`});
+ filtered.forEach(([label,value],i)=>{const x=left+i*step+(step-barW)/2,h=value/ceiling*plotH,y=top+plotH-h,selected=month!=='all'&&label.startsWith(month+'/'),dim=month!=='all'&&!selected;const color=kind==='network'?(label.endsWith('/25')?'#36b66a':'url(#'+gradientId+')'):'url(#'+gradientId+')';const labelValue=fmt(value);svg+=`<rect data-month="${label}" data-value="${value}" data-unit="${suffix}" class="${selected?'selected':dim?'dimmed':''}" x="${x}" y="${y}" width="${barW}" height="${Math.max(h,1)}" rx="7" fill="${color}" tabindex="0" role="img" aria-label="${label}: ${labelValue} ${suffix}"><title>${label}: ${labelValue} ${suffix}</title></rect><text class="value-label" x="${x+barW/2}" y="${Math.max(y-9,top-9)}" text-anchor="middle">${labelValue}</text><text class="month-label" x="${x+barW/2}" y="${H-28}" text-anchor="middle">${label}</text>`});
  if(!filtered.length)svg+=`<text class="axis-label" x="${W/2}" y="${H/2}" text-anchor="middle">Sem registros para o período selecionado</text>`;
- svg+='</svg>';el.innerHTML=svg;
+ svg+='</svg>';
+ el.innerHTML=svg+`<div class="chart-tooltip" aria-hidden="true"></div>`;
+ const tooltip=el.querySelector('.chart-tooltip');
+ const showTooltip=(bar,event)=>{
+   const label=bar.dataset.month,value=Number(bar.dataset.value),unitLabel=bar.dataset.unit;
+   tooltip.innerHTML=`<strong>${label}</strong><span>${fmt(value)} ${unitLabel}</span>`;
+   tooltip.style.display='block';
+   const wrapRect=el.getBoundingClientRect();
+   const point=event.type==='focus'?bar.getBoundingClientRect():{left:event.clientX,top:event.clientY};
+   const x=(point.left-wrapRect.left)+(event.type==='focus'?bar.getBoundingClientRect().width/2:0);
+   const y=(point.top-wrapRect.top)+(event.type==='focus'?0:0);
+   tooltip.style.left=`${Math.max(4,Math.min(el.clientWidth-155,x+14))}px`;
+   tooltip.style.top=`${Math.max(4,y-12)}px`;
+ };
+ el.querySelectorAll('rect[data-month]').forEach(bar=>{
+   bar.addEventListener('pointerenter',e=>showTooltip(bar,e));
+   bar.addEventListener('pointermove',e=>showTooltip(bar,e));
+   bar.addEventListener('pointerleave',()=>tooltip.style.display='none');
+   bar.addEventListener('focus',e=>showTooltip(bar,e));
+   bar.addEventListener('blur',()=>tooltip.style.display='none');
+ });
 }
 function updateGlobalFilters(){
  const year=document.getElementById('yearFilter').value,month=document.getElementById('monthFilter').value;
